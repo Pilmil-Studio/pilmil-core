@@ -194,6 +194,7 @@ class IosBackupVault(
                 stream.next_in = inPinned.addressOf(0).reinterpret()
                 stream.avail_in = input.size.toUInt()
                 do {
+                    var streamEnded = false
                     chunk.usePinned { outPinned ->
                         stream.next_out = outPinned.addressOf(0).reinterpret()
                         stream.avail_out = chunk.size.toUInt()
@@ -209,9 +210,9 @@ class IosBackupVault(
                             }
                             outChunks += chunk.copyOf(written)
                         }
-                        if (res == Z_STREAM_END) break
+                        if (res == Z_STREAM_END) streamEnded = true
                     }
-                } while (stream.avail_out == 0u || stream.avail_in > 0u)
+                } while (!streamEnded && (stream.avail_out == 0u || stream.avail_in > 0u))
             }
         } finally {
             inflateEnd(stream.ptr)
