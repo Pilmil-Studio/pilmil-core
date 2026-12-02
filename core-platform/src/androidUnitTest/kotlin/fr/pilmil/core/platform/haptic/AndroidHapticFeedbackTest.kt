@@ -20,6 +20,21 @@ class AndroidHapticFeedbackTest {
         assertFalse(haptic.isSupported())
         haptic.pulseClick()
         haptic.pulseWarning()
+        // Vocabulaire commun : aucun appel ne doit planter sans vibreur.
+        haptic.tick()
+        haptic.confirm()
+        haptic.reject()
+        haptic.snap()
+        haptic.dragStart()
+        haptic.drop()
+    }
+
+    @Test
+    fun noHapticFeedbackIsSilentAndUnsupported() {
+        assertFalse(NoHapticFeedback.isSupported())
+        NoHapticFeedback.tick()
+        NoHapticFeedback.confirm()
+        NoHapticFeedback.reject()
     }
 
     @Test
