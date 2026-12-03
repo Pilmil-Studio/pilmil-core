@@ -7,6 +7,7 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
+import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
 import platform.Security.SecRandomCopyBytes
 import platform.Security.errSecSuccess
@@ -132,7 +133,7 @@ class IosBackupVault(
             windowBits = 15 + 16, // format GZIP
             memLevel = 8,
             strategy = Z_DEFAULT_STRATEGY,
-            version = zlibVersion()?.toString(),
+            version = zlibVersion()?.toKString(),
             stream_size = kotlinx.cinterop.sizeOf<z_stream>().toInt(),
         )
         if (initRes != Z_OK) throw BackupException("Échec initialisation GZIP ($initRes)")
@@ -181,7 +182,7 @@ class IosBackupVault(
         val initRes = inflateInit2_(
             strm = stream.ptr,
             windowBits = 15 + 16, // format GZIP
-            version = zlibVersion()?.toString(),
+            version = zlibVersion()?.toKString(),
             stream_size = kotlinx.cinterop.sizeOf<z_stream>().toInt(),
         )
         if (initRes != Z_OK) throw CorruptedBackupException("Échec initialisation décompression GZIP")
