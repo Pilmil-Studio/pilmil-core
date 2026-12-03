@@ -5,7 +5,7 @@ Bibliothèque Kotlin Multiplatform partagée par toutes les applis Pilmil Studio
 ## Structure
 
 ```
-core-platform/          BackupVault (Android, iOS), HapticFeedback ; tests commonTest et iosTest
+core-platform/          BackupVault (Android, iOS), HapticFeedback ; tests commonTest, androidUnitTest et iosTest
 core-designsystem/      tokens et composants Compose ; commonTest
 docs/, documentation/   décisions d'architecture (IPHONE_ET_MUTUALISATION.md, ARCHITECTURE.md)
 marketing/              génération de visuels
