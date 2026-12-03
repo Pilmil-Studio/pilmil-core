@@ -1,46 +1,39 @@
-# Pilmil Core (KMP — Kotlin Multiplatform)
+# Pilmil Core (Kotlin Multiplatform)
 
-**pilmil-core** est la bibliothèque d'infrastructure partagée (Android & iOS) de la suite d'applications d'intérêt général **Pilmil Studio** (*Sauve*, *Sommelle*, *Lunaison*, *Respire*, *Sillon*).
+`pilmil-core` is the shared Android and iOS infrastructure library used by Pilmil Studio's public-interest apps, including Sauve, Sommelle, Lunaison, Respire, Sillon and Fredonne.
 
-100 % hors-ligne, zéro permission réseau, zéro télémétrie, sous licence MPL-2.0.
+It is fully offline, declares no network permission, includes no telemetry, and is distributed under the Mozilla Public License 2.0 (MPL-2.0).
 
----
+## Scope and structure
 
-## Philosophie & Découpage
+Application-specific business rules and data models stay in their respective repositories. This project contains only cross-app building blocks:
 
-Pour éviter tout couplage indésirable et préserver la légèreté des applications, **les règles métier et modèles spécifiques restent strictement dans leurs dépôts respectifs** (ex: les règles FIGO dans *Lunaison*, le protocole TCC-I dans *Sommelle*, la cadence cardiaque dans *Sauve*).
-
-**`pilmil-core` ne contient exclusivement que les briques transversales partagées par l'ensemble des applications :**
-
-```
+```text
 pilmil-core/
-├── core-platform/        # Abstractions matérielles (expect/actual & interfaces KMP)
-│   ├── haptic/           # HapticFeedback (Android Vibrator vs iOS Taptic Engine)
-│   ├── audio/            # Guidage sonore local sans réseau
-│   └── storage/          # Chiffrement & trousseaux sécurisés (Keystore vs Keychain)
-│
-└── core-designsystem/    # Design System Compose Multiplatform (Android & iOS)
-    ├── tokens/           # Couleurs (OLED Black), Espacements, Typographies
-    └── components/       # PilmilSwipeableCard, composants interactifs à 120 Hz
+├── core-platform/        # KMP hardware abstractions and interfaces
+│   ├── haptic/           # Haptic feedback (Android Vibrator / iOS Taptic Engine)
+│   ├── audio/            # Local audio guidance, without network access
+│   └── storage/          # Encryption and secure storage (Keystore / Keychain)
+└── core-designsystem/    # Compose Multiplatform design system
+    ├── tokens/           # Colors, spacing and typography
+    └── components/       # Shared interactive UI components
 ```
 
----
+## Encrypted backups (`.pilmil` v1)
 
-## Sauvegarde chiffrée (.pilmil v1)
+`AndroidBackupVault` encrypts a backup using a passphrase (PBKDF2 and AES-256-GCM) and stores it in a `.pilmil` container. See the `AndroidBackupVault` KDoc for the format, parameters and limitations.
 
-`AndroidBackupVault` chiffre une sauvegarde par phrase secrète (PBKDF2 + AES-256-GCM) dans un conteneur `.pilmil`. Format, paramètres et limites : voir la KDoc de `AndroidBackupVault`.
+## Android permissions
 
-## Permissions Android
+`core-platform` declares `android.permission.VIBRATE` in its `AndroidManifest.xml`; this permission is merged into consuming applications.
 
-`core-platform` déclare `android.permission.VIBRATE` dans son `AndroidManifest.xml` (fusionné dans l'application consommatrice).
+## Android and iOS portability
 
-## Portabilité Android + iOS
+- `commonMain` has no Android coupling: no `Context` or `SharedPreferences`.
+- Shared interfaces have native implementations in `androidMain` and `iosMain`.
+- Compose Multiplatform components can be reused on Android and iOS.
+- See [iPhone support and code sharing](docs/IPHONE_ET_MUTUALISATION.md) for the approach and app-by-app status.
 
-- **Zéro couplage Android dans `commonMain`** : Pas de `Context`, pas de `SharedPreferences`.
-- **Ponts natifs unifiés** : Interfaces communes et implémentations adaptées aux SDKs natifs (`androidMain` & `iosMain`).
-- **Compose Multiplatform (CMP)** : Composants UI réutilisables sur Android et iOS.
-- **iPhone et mutualisation** : approche, faisabilité par appli et mode de partage de `pilmil-core`, dans [docs/IPHONE_ET_MUTUALISATION.md](docs/IPHONE_ET_MUTUALISATION.md).
+## License
 
-## Licence
-
-Distribuée sous licence [Mozilla Public License 2.0](LICENSE) (MPL-2.0) : vous pouvez l'utiliser, l'étudier, la modifier et la redistribuer ; les fichiers que vous modifiez doivent rester publiés sous la même licence, avec leur code source. La MPL-2.0 est compatible avec l'App Store : aucune exception n'est nécessaire.
+Distributed under the [Mozilla Public License 2.0](LICENSE) (MPL-2.0).
