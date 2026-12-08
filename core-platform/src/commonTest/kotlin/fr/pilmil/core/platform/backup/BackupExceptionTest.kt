@@ -38,7 +38,7 @@ class BackupExceptionTest {
         assertEquals("Mot de passe incorrect ou données altérées", defaultEx.message)
         assertNull(defaultEx.cause)
 
-        val cause = SecurityException("tag mismatch")
+        val cause = IllegalStateException("tag mismatch")
         val customEx = InvalidPassphraseException("clé erronée", cause)
         assertEquals("clé erronée", customEx.message)
         assertSame(cause, customEx.cause)
