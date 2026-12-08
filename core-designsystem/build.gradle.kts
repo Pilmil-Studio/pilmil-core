@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -40,6 +41,12 @@ kotlin {
             implementation(libs.kotlin.test)
         }
     }
+}
+
+// Compose n'est utilisé que dans androidMain : sans cette restriction, le plugin du compilateur Compose
+// s'applique aussi aux cibles iOS, où aucun runtime Compose n'est présent, et leur compilation échoue.
+composeCompiler {
+    targetKotlinPlatforms.set(setOf(KotlinPlatformType.androidJvm))
 }
 
 android {
