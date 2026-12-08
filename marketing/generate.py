@@ -116,13 +116,14 @@ body { position: relative; font-family: "Marque", sans-serif; color: %(onBg)s;
   background: linear-gradient(160deg, %(bg1)s 0%%, %(bg2)s 100%%); }
 .blob { position: absolute; border-radius: 50%%; mix-blend-mode: screen;
   background: radial-gradient(circle at 50%% 50%%, %(lueur)s 0%%, rgba(0,0,0,0) 70%%); }
-.grain { position: absolute; inset: 0; opacity: .04; mix-blend-mode: overlay; pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%%' height='100%%' filter='url(%%23n)'/></svg>"); }
-.titre { font-weight: 800; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: normal; }
-.sous { font-weight: 400; line-height: 1.3; opacity: .75; text-wrap: balance; }
-.puces { display: flex; flex-wrap: wrap; gap: 14px; }
-.puce { font-weight: 700; padding: .42em 1em; border-radius: 999px; background: rgba(255,255,255,.12);
-  border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(6px); white-space: nowrap; }
+.titre { font-weight: 800; line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: normal; }
+.sous { font-weight: 400; line-height: 1.32; opacity: .84; text-wrap: balance; }
+.accroche { font-weight: 700; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+.puces { display: flex; flex-wrap: wrap; gap: 12px; }
+.puce { font-weight: 700; padding: .42em 1em; border-radius: 999px; background: rgba(255,255,255,.13);
+  border: 1.5px solid rgba(255,255,255,.28); white-space: nowrap; }
+.puce-a { background: color-mix(in srgb, %(accent)s 24%%, rgba(255,255,255,.08));
+  border-color: color-mix(in srgb, %(accent)s 65%%, rgba(255,255,255,.3)); }
 .tel { position: absolute; width: 760px; height: 1605px; border-radius: 92px; background: #0c0d12;
   box-shadow: 0 70px 140px rgba(0,0,0,.38), inset 0 0 0 2px rgba(255,255,255,.09); }
 .tel::before, .tel::after { content: ""; position: absolute; width: 8px; border-radius: 4px; background: #1a1c25; }
@@ -186,13 +187,16 @@ def fond(W, H, brand):
             f'<div class="blob" style="width:{g * .75:.0f}px;height:{g * .75:.0f}px;right:{-g * .22:.0f}px;top:{-g * .18:.0f}px"></div>'
             f'<div class="blob" style="width:{g * .95:.0f}px;height:{g * .95:.0f}px;left:{-g * .35:.0f}px;bottom:{-g * .45:.0f}px"></div>'
         )
-    return formes + '<div class="grain"></div>'
+    return formes
 
 
 def puces_html(puces, taille, centre=False):
     if not puces:
         return ""
-    cases = "".join(f'<span class="puce" style="font-size:{taille}px">{html.escape(p)}</span>' for p in puces)
+    cases = "".join(
+        f'<span class="puce{" puce-a" if i == 0 else ""}" style="font-size:{taille}px">{html.escape(p)}</span>'
+        for i, p in enumerate(puces)
+    )
     style = ' style="justify-content:center"' if centre else ""
     return f'<div class="puces"{style}>{cases}</div>'
 
@@ -214,24 +218,22 @@ def page(W, H, brand, corps, racine: Path):
 # ---------------------------------------------------------------- mises en page
 
 def vue_store(brand, ecran, racine):
-    """1080 x 1920 : texte en haut, téléphone qui déborde en bas, second téléphone optionnel derrière."""
+    """1080 x 1920 : texte en haut, halo d'accent et téléphone qui déborde en bas."""
     W, H = 1080, 1920
-    marge = 80
+    marge = 76
     tilt = float(ecran.get("tilt", -3))
-    corps = ""
+    corps = f'<div class="blob" style="width:960px;height:960px;left:60px;top:620px"></div>'
     if ecran.get("layout") == "duo" and ecran.get("second"):
-        # Principal à ~700 px, poussé du côté opposé ; le second, derrière à 82 %, incliné à l'opposé et
-        # assombri de 12 %, dépasse franchement (environ 35 % de sa largeur visible).
-        sens = 1 if tilt < 0 else -1  # côté du second
-        corps += telephone(racine / ecran["second"], 540 + sens * 390, 730, 0.82, -tilt * 1.5 if tilt else 5 * sens, 0.12, 1)
-        corps += telephone(racine / ecran["capture"], 540 - sens * 45, 700, 0.92, tilt, 0, 2, ecran.get("scroll", 0))
+        sens = 1 if tilt < 0 else -1
+        corps += telephone(racine / ecran["second"], 540 + sens * 390, 680, 0.84, -tilt * 1.5 if tilt else 5 * sens, 0.14, 1)
+        corps += telephone(racine / ecran["capture"], 540 - sens * 45, 645, 0.96, tilt, 0, 2, ecran.get("scroll", 0))
     else:
-        corps += telephone(racine / ecran["capture"], 540, 700, 1.0, tilt, 0, 2, ecran.get("scroll", 0))
+        corps += telephone(racine / ecran["capture"], 540, 635, 1.04, tilt, 0, 2, ecran.get("scroll", 0))
     texte = (
-        f'<div style="position:absolute;left:{marge}px;right:{marge}px;top:96px;height:560px;display:flex;'
-        f'flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:26px;z-index:5">'
-        f'<div class="titre" data-fit="300" data-min="52" style="font-size:88px;width:100%">{html.escape(ecran["title"])}</div>'
-        f'<div class="sous" data-fit="112" data-min="26" style="font-size:38px;width:100%">{html.escape(ecran["subtitle"])}</div>'
+        f'<div style="position:absolute;left:{marge}px;right:{marge}px;top:84px;height:520px;display:flex;'
+        f'flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:22px;z-index:5">'
+        f'<div class="titre" data-fit="280" data-min="54" style="font-size:96px;width:100%">{html.escape(ecran["title"])}</div>'
+        f'<div class="sous" data-fit="116" data-min="26" style="font-size:38px;width:100%">{html.escape(ecran["subtitle"])}</div>'
         f'{puces_html(ecran.get("chips"), 30, centre=True)}'
         '</div>'
     )
@@ -264,25 +266,30 @@ def vue_cote(brand, ecran, racine, numero):
     return page(W, H, brand, corps + texte, racine), W, H
 
 
-def bloc_marque(brand, racine, langue, tagline, taille_nom, taille_acc, logo, largeur, haut_max, extra=""):
+def bloc_marque(brand, racine, langue, tagline, taille_nom, taille_acc, logo, largeur, haut_max, extra="", detail=None):
     icone = racine / brand["icon"]
+    detail_html = ""
+    if detail and detail != tagline:
+        taille_det = max(20, round(taille_acc * 0.62))
+        detail_html = f'<div class="sous" data-fit="{round(haut_max * 0.7)}" data-min="18" style="font-size:{taille_det}px;opacity:.78">{html.escape(detail)}</div>'
     return (
-        f'<div style="display:flex;flex-direction:column;gap:{logo * .32:.0f}px;width:{largeur}px;z-index:5">'
-        f'<div style="display:flex;align-items:center;gap:{logo * .3:.0f}px">'
+        f'<div style="display:flex;flex-direction:column;gap:{logo * .26:.0f}px;width:{largeur}px;z-index:5">'
+        f'<div style="display:flex;align-items:center;gap:{logo * .28:.0f}px">'
         f'<img class="logo" src="{url(icone)}" style="width:{logo}px;height:{logo}px" alt="">'
         f'<div class="titre" data-fit="{taille_nom * 1.3:.0f}" data-min="30" style="font-size:{taille_nom}px">{html.escape(brand["name"])}</div></div>'
-        f'<div class="sous" data-fit="{haut_max}" data-min="22" style="font-size:{taille_acc}px;opacity:.85">{html.escape(tagline)}</div>'
-        f'{extra}</div>'
+        f'<div class="accroche" data-fit="{haut_max}" data-min="22" style="font-size:{taille_acc}px">{html.escape(tagline)}</div>'
+        f'{detail_html}{extra}</div>'
     )
 
 
-def vue_horizontale(brand, lang, racine, W, H, telephones, largeur_texte, nom, acc, logo, ligne_sup=None):
+def vue_horizontale(brand, lang, racine, W, H, telephones, largeur_texte, nom, acc, logo, ligne_sup=None, detail=None):
     """Feature graphic, bannière et image de partage : marque à gauche, téléphones coupés en bas à droite."""
-    marge = round(W * 0.06)
+    marge = round(W * 0.055)
     texte = (
         f'<div style="position:absolute;left:{marge}px;top:0;height:{H}px;display:flex;align-items:center">'
-        + bloc_marque(brand, racine, lang, ligne_sup or lang["tagline"], nom, acc, logo, largeur_texte, int(H * .4),
-                      extra=puces_html(lang.get("chips"), max(18, round(acc * .62))) if lang.get("chips") else "")
+        + bloc_marque(brand, racine, lang, ligne_sup or lang["tagline"], nom, acc, logo, largeur_texte, int(H * .32),
+                      extra=puces_html(lang.get("chips"), max(18, round(acc * .54))) if lang.get("chips") else "",
+                      detail=detail)
         + '</div>'
     )
     return page(W, H, brand, "".join(telephones) + texte, racine), W, H
@@ -290,20 +297,20 @@ def vue_horizontale(brand, lang, racine, W, H, telephones, largeur_texte, nom, a
 
 def vue_feature(brand, lang, racine):
     cap = racine / (lang.get("feature_capture") or lang["screens"][0]["capture"])
-    tel = [telephone(cap, 810, 62, 0.47, -3, 0, 2)]
-    return vue_horizontale(brand, lang, racine, 1024, 500, tel, 540, 62, 34, 88)
+    tel = [telephone(cap, 815, 42, 0.56, -4, 0, 2)]
+    return vue_horizontale(brand, lang, racine, 1024, 500, tel, 530, 58, 34, 80, detail=lang.get("social_line"))
 
 
 def vue_banniere(brand, lang, racine):
     caps = [racine / c for c in (lang.get("banner_captures") or [s["capture"] for s in lang["screens"][:3]])]
     caps = (caps * 3)[:3]
-    cx = 1190
+    cx = 1175
     tel = [
-        telephone(caps[1], cx - 245, 175, 0.46, -8, 0.22, 1),
-        telephone(caps[2], cx + 245, 175, 0.46, 8, 0.22, 1),
-        telephone(caps[0], cx, 78, 0.58, 0, 0, 3),
+        telephone(caps[1], cx - 250, 155, 0.50, -9, 0.20, 1),
+        telephone(caps[2], cx + 250, 155, 0.50, 9, 0.20, 1),
+        telephone(caps[0], cx, 55, 0.65, 0, 0, 3),
     ]
-    return vue_horizontale(brand, lang, racine, 1600, 720, tel, 640, 84, 46, 104)
+    return vue_horizontale(brand, lang, racine, 1600, 720, tel, 660, 80, 44, 96, detail=lang.get("social_line"))
 
 
 def vue_social(brand, lang, racine):
