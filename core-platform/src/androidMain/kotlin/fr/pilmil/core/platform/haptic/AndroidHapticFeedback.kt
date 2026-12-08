@@ -1,5 +1,6 @@
 package fr.pilmil.core.platform.haptic
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.VibrationEffect
@@ -84,6 +85,8 @@ class AndroidHapticFeedback(
         fallbackMs = 12L,
     )
 
+    // Les primitives passent par un IntArray : lint ne voit plus qu'elles viennent des constantes PRIMITIVE_*.
+    @SuppressLint("WrongConstant")
     private fun play(
         primitives: IntArray,
         scales: FloatArray,
