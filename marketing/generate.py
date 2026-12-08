@@ -139,6 +139,10 @@ body { position: relative; font-family: "Marque", sans-serif; color: %(onBg)s;
   background: radial-gradient(circle at 40%% 40%%, #1b2030 0, #05060a 60%%); z-index: 3;
   box-shadow: 0 0 0 3px rgba(5,6,10,.85); }
 .voile { position: absolute; inset: 0; border-radius: 92px; background: #000; z-index: 4; pointer-events: none; }
+.tab { position: absolute; background: #111216;
+  box-shadow: 0 60px 120px rgba(0,0,0,.4), inset 0 0 0 2px rgba(255,255,255,.08); }
+.tab .ecran { position: relative; inset: auto; border-radius: 16px; overflow: hidden; }
+.tab .ecran img { position: absolute; left: 0; width: 100%%; height: auto; object-fit: fill; }
 .logo { border-radius: 22%%; box-shadow: 0 10px 30px rgba(0,0,0,.3); display: block; }
 """
 
@@ -172,6 +176,27 @@ def telephone(capture: Path, cx, haut, echelle=1.0, rotation=0.0, assombri=0.0, 
         f'transform-origin:50% 40%;transform:rotate({rotation}deg) scale({echelle})">'
         f'<div class="ecran" style="background:{couleur_haut_gauche(capture)}"><img src="{url(capture)}" alt="" style="top:{52 - defile * LARGEUR_ECRAN_CSS / 1080:.0f}px"></div><div class="cam"></div>{voile}</div>'
     )
+
+
+def tablette(capture: Path, cx, haut, largeur, rotation=0.0, rogne=(0, 0), ordre=2):
+    """Une tablette (écran de `largeur` px) centrée sur cx. `rogne` : pixels de capture retirés en haut et en bas
+    (barre d'état et barre de navigation des captures faites sur l'appareil)."""
+    w, h = dimensions_png(capture)
+    echelle = largeur / w
+    haut_ecran = (h - rogne[0] - rogne[1]) * echelle
+    bord = largeur * 0.034
+    return (
+        f'<div class="tab" style="left:{cx - largeur / 2 - bord:.0f}px;top:{haut:.0f}px;z-index:{ordre};'
+        f'padding:{bord:.0f}px;border-radius:{bord * 1.8:.0f}px;'
+        f'transform-origin:50% 30%;transform:rotate({rotation}deg)">'
+        f'<div class="ecran" style="width:{largeur:.0f}px;height:{haut_ecran:.0f}px;border-radius:{bord * 0.6:.0f}px;background:{couleur_haut_gauche(capture)}">'
+        f'<img src="{url(capture)}" alt="" style="top:{-rogne[0] * echelle:.0f}px"></div></div>'
+    )
+
+
+def rogne_de(ecran, lang):
+    r = ecran.get("crop") or lang.get("tablet_crop") or [0, 0]
+    return int(r[0]), int(r[1])
 
 
 def fond(W, H, brand):
@@ -266,6 +291,23 @@ def vue_cote(brand, ecran, racine, numero):
     return page(W, H, brand, corps + texte, racine), W, H
 
 
+def vue_tablette(brand, lang, ecran, racine):
+    """1080 x 1920 (9:16, format accepté pour les tablettes 7 et 10 pouces) : texte en haut, tablette qui déborde en bas."""
+    W, H = 1080, 1920
+    marge = 76
+    corps = '<div class="blob" style="width:960px;height:960px;left:60px;top:620px"></div>'
+    corps += tablette(racine / ecran["capture"], 540, 640, 880, float(ecran.get("tilt", 0)), rogne_de(ecran, lang))
+    texte = (
+        f'<div style="position:absolute;left:{marge}px;right:{marge}px;top:84px;height:500px;display:flex;'
+        f'flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:22px;z-index:5">'
+        f'<div class="titre" data-fit="280" data-min="54" style="font-size:96px;width:100%">{html.escape(ecran["title"])}</div>'
+        f'<div class="sous" data-fit="116" data-min="26" style="font-size:38px;width:100%">{html.escape(ecran["subtitle"])}</div>'
+        f'{puces_html(ecran.get("chips"), 30, centre=True)}'
+        '</div>'
+    )
+    return page(W, H, brand, corps + texte, racine), W, H
+
+
 def bloc_marque(brand, racine, langue, tagline, taille_nom, taille_acc, logo, largeur, haut_max, extra="", detail=None):
     icone = racine / brand["icon"]
     detail_html = ""
@@ -296,6 +338,15 @@ def vue_horizontale(brand, lang, racine, W, H, telephones, largeur_texte, nom, a
 
 
 def vue_feature(brand, lang, racine):
+    if lang.get("feature_tablets"):
+        # Une ou deux tablettes : la première au premier plan, la seconde inclinée derrière, à droite.
+        ecrans = {e["capture"]: e for e in lang.get("tablet_screens", [])}
+        caps = lang["feature_tablets"][:2]
+        tel = []
+        if len(caps) > 1:
+            tel.append(tablette(racine / caps[1], 900, 58, 230, 7, rogne_de(ecrans.get(caps[1], {}), lang), 1))
+        tel.append(tablette(racine / caps[0], 700, 36, 250, -4, rogne_de(ecrans.get(caps[0], {}), lang), 2))
+        return vue_horizontale(brand, lang, racine, 1024, 500, tel, 450, 58, 34, 80, detail=lang.get("social_line"))
     cap = racine / (lang.get("feature_capture") or lang["screens"][0]["capture"])
     tel = [telephone(cap, 815, 42, 0.56, -4, 0, 2)]
     return vue_horizontale(brand, lang, racine, 1024, 500, tel, 530, 58, 34, 80, detail=lang.get("social_line"))
@@ -365,6 +416,13 @@ def verifier_captures(lang, code, racine: Path):
     vues.update(lang.get("banner_captures", []))
     if lang.get("feature_capture"):
         vues.add(lang["feature_capture"])
+    tablettes = {s["capture"] for s in lang.get("tablet_screens", [])} | set(lang.get("feature_tablets", []))
+    for rel in sorted(tablettes):
+        p = racine / rel
+        if not p.is_file():
+            raise ErreurManifeste(f"[{code}] capture tablette introuvable : {p}")
+        if dimensions_png(p)[0] < LARGEUR_MIN_CAPTURE:
+            raise ErreurManifeste(f"[{code}] capture tablette trop petite : {p}")
     for rel in sorted(vues):
         p = racine / rel
         if not p.is_file():
@@ -419,6 +477,9 @@ def main():
             travaux = []
             for i, ecran in enumerate(lang["screens"], 1):
                 travaux.append((f"store_{i:02d}_{ecran['slug']}.png", lambda e=ecran: vue_store(brand, e, racine)))
+            for i, ecran in enumerate(lang.get("tablet_screens", []), 1):
+                travaux.append((f"tablet_{i:02d}_{ecran['slug']}.png",
+                                lambda e=ecran: vue_tablette(brand, lang, e, racine)))
             if not args.no_side:
                 for i, ecran in enumerate(lang["screens"], 1):
                     travaux.append((f"side_{i:02d}_{ecran['slug']}.png",

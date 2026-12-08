@@ -67,6 +67,19 @@ Champs optionnels par écran :
  "side": "left", "chips": ["Hors ligne"]}
 ```
 
+## Tablettes
+
+Optionnels par langue : `tablet_screens` (même forme que `screens`, captures faites sur une tablette) produit `tablet_NN_<slug>.png` en 1080 x 1920 (9:16, accepté par Google Play pour les tablettes 7 et 10 pouces), tablette dessinée en CSS sous le titre. `tablet_crop` : `[haut, bas]` en pixels de capture à retirer (barre d'état, barre de navigation), réglable aussi par écran avec `crop`. `feature_tablets` : une ou deux captures tablette pour le feature graphic à la place du téléphone.
+
+```json
+"tablet_crop": [36, 72],
+"tablet_screens": [{"slug": "dessin", "capture": "fastlane/metadata/android/fr-FR/images/tenInchScreenshots/2_dessin.png",
+  "title": "Dessinez comme sur papier", "subtitle": "...", "chips": ["Gratuit"]}],
+"feature_tablets": ["fastlane/metadata/android/fr-FR/images/tenInchScreenshots/2_dessin.png"]
+```
+
+Les fichiers produits se copient ensuite dans `fastlane/metadata/android/<langue>/images/tenInchScreenshots/` (et `sevenInchScreenshots/`), que le workflow « Fiche Play Store » envoie.
+
 ## Ajouter une appli
 
 1. Ajouter dans son module `screenshots` une classe de test `MarketingScreens*Test` (voir celles de Sommelle et Lunaison :
