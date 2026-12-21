@@ -53,6 +53,9 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -117,15 +120,28 @@ class PilmilFeedbackState(private val haptic: HapticFeedback? = null) {
     }
 }
 
-/** Couleurs du bandeau ; par défaut, le thème sombre Pilmil. */
+/** Couleurs du bandeau ; par défaut, le thème sombre Pilmil (contrastes WCAG AA/AAA). */
 data class PilmilFeedbackColors(
     val container: Color = PilmilColors.DarkSurface,
     val border: Color = PilmilColors.DarkContainer,
     val text: Color = PilmilColors.PaperLight,
     val info: Color = PilmilColors.PaperLight,
-    val success: Color = PilmilColors.LifeGreen,
-    val warning: Color = PilmilColors.AlertCrimson,
-)
+    val success: Color = PilmilColors.SuccessOnDark,
+    val warning: Color = PilmilColors.WarningOnDark,
+) {
+    companion object {
+        fun dark(): PilmilFeedbackColors = PilmilFeedbackColors()
+
+        fun light(): PilmilFeedbackColors = PilmilFeedbackColors(
+            container = PilmilColors.PaperLight,
+            border = PilmilColors.CreamSurface,
+            text = PilmilColors.TextInk,
+            info = PilmilColors.TextInk,
+            success = PilmilColors.LifeGreen,
+            warning = PilmilColors.AlertCrimson,
+        )
+    }
+}
 
 /**
  * Bandeau de retour animé : glisse depuis le bas avec un léger rebond, la pastille d'état « saute », une fine barre
@@ -176,6 +192,13 @@ private fun FeedbackPill(m: PilmilFeedbackMessage, colors: PilmilFeedbackColors,
         modifier = Modifier
             .widthIn(max = 460.dp)
             .border(1.dp, colors.border, shape)
+            .semantics {
+                liveRegion = if (m.kind == PilmilFeedbackKind.WARNING) {
+                    LiveRegionMode.Assertive
+                } else {
+                    LiveRegionMode.Polite
+                }
+            }
             .pilmilShake(if (m.kind == PilmilFeedbackKind.WARNING) m.nonce else 0),
     ) {
         Column {
@@ -203,10 +226,22 @@ private fun FeedbackPill(m: PilmilFeedbackMessage, colors: PilmilFeedbackColors,
                         Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
                     }
                 }
-                Text(m.text, color = colors.text, fontSize = 13.sp, modifier = Modifier.padding(vertical = 9.dp))
+                Text(
+                    m.text,
+                    color = colors.text,
+                    fontSize = 13.sp,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .padding(vertical = 9.dp),
+                )
                 val action = m.onAction
                 if (m.actionLabel != null && action != null) {
-                    TextButton(onClick = { action(); onDone() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    TextButton(
+                        onClick = { action(); onDone() },
+                        modifier = Modifier
+                            .widthIn(min = 48.dp)
+                            .heightIn(min = 48.dp),
+                    ) {
                         Text(m.actionLabel, color = accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }

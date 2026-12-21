@@ -21,6 +21,8 @@ class PilmilTokensTest {
         assertEquals(Color(PilmilColorValues.AlertCrimson), PilmilColors.AlertCrimson)
         assertEquals(Color(PilmilColorValues.PlumPrimary), PilmilColors.PlumPrimary)
         assertEquals(Color(PilmilColorValues.NightBlue), PilmilColors.NightBlue)
+        assertEquals(Color(PilmilColorValues.SuccessOnDark), PilmilColors.SuccessOnDark)
+        assertEquals(Color(PilmilColorValues.WarningOnDark), PilmilColors.WarningOnDark)
     }
 
     @Test
