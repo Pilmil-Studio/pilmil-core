@@ -20,6 +20,8 @@ class PilmilColorValuesTest {
             PilmilColorValues.AlertCrimson,
             PilmilColorValues.PlumPrimary,
             PilmilColorValues.NightBlue,
+            PilmilColorValues.SuccessOnDark,
+            PilmilColorValues.WarningOnDark,
         )
 
         colors.forEach { argb ->
@@ -40,6 +42,8 @@ class PilmilColorValuesTest {
         assertEquals(0xFFB3261EL, PilmilColorValues.AlertCrimson)
         assertEquals(0xFF4A2C4FL, PilmilColorValues.PlumPrimary)
         assertEquals(0xFF1A237EL, PilmilColorValues.NightBlue)
+        assertEquals(0xFF81C784L, PilmilColorValues.SuccessOnDark)
+        assertEquals(0xFFFF8A80L, PilmilColorValues.WarningOnDark)
     }
 
     @Test

@@ -24,6 +24,10 @@ object PilmilColors {
     val AlertCrimson = Color(PilmilColorValues.AlertCrimson)  // Sauve / Urgence
     val PlumPrimary = Color(PilmilColorValues.PlumPrimary)   // Lunaison
     val NightBlue = Color(PilmilColorValues.NightBlue)     // Sommelle
+
+    // Accents haute lisibilité sur fond sombre
+    val SuccessOnDark = Color(PilmilColorValues.SuccessOnDark)
+    val WarningOnDark = Color(PilmilColorValues.WarningOnDark)
 }
 
 object PilmilSpacing {

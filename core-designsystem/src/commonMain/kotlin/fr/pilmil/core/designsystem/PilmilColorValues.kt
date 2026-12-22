@@ -17,4 +17,8 @@ object PilmilColorValues {
     const val AlertCrimson: Long = 0xFFB3261E
     const val PlumPrimary: Long = 0xFF4A2C4F
     const val NightBlue: Long = 0xFF1A237E
+
+    // Variantes haute lisibilité sur fond sombre (WCAG AA/AAA sur DarkSurface)
+    const val SuccessOnDark: Long = 0xFF81C784
+    const val WarningOnDark: Long = 0xFFFF8A80
 }
