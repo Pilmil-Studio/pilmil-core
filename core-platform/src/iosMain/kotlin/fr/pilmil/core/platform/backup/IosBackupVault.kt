@@ -178,6 +178,8 @@ class IosBackupVault(
     }
 
     private fun gzipDecompress(input: ByteArray, maxSize: Int): ByteArray = memScoped {
+        if (input.isEmpty()) throw CorruptedBackupException("Flux GZIP vide")
+
         val stream = alloc<z_stream>()
         val initRes = inflateInit2_(
             strm = stream.ptr,
@@ -190,12 +192,12 @@ class IosBackupVault(
         val outChunks = mutableListOf<ByteArray>()
         var totalOut = 0
         val chunk = ByteArray(8192)
+        var streamEnded = false
         try {
             input.usePinned { inPinned ->
                 stream.next_in = inPinned.addressOf(0).reinterpret()
                 stream.avail_in = input.size.toUInt()
                 do {
-                    var streamEnded = false
                     chunk.usePinned { outPinned ->
                         stream.next_out = outPinned.addressOf(0).reinterpret()
                         stream.avail_out = chunk.size.toUInt()
@@ -217,6 +219,9 @@ class IosBackupVault(
             }
         } finally {
             inflateEnd(stream.ptr)
+        }
+        if (!streamEnded) {
+            throw CorruptedBackupException("Flux GZIP tronqué ou incomplet")
         }
         val result = ByteArray(totalOut)
         var offset = 0
