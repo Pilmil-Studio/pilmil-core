@@ -31,9 +31,9 @@ object PilmilColors {
 }
 
 object PilmilSpacing {
-    val xs = 4.dp
-    val sm = 8.dp
-    val md = 16.dp
-    val lg = 24.dp
-    val xl = 32.dp
+    val xs = PilmilSpacingValues.xs.dp
+    val sm = PilmilSpacingValues.sm.dp
+    val md = PilmilSpacingValues.md.dp
+    val lg = PilmilSpacingValues.lg.dp
+    val xl = PilmilSpacingValues.xl.dp
 }
